@@ -7,7 +7,7 @@ After=network.target nss-user-lookup.target
 Type=idle
 User=mmts
 WorkingDirectory=/home/mmts/MultiModuleTeststandUI
-Environment="PATH=/home/mmts/MultiModuleTeststandUI/.venv/bin:/home/mmts/MultiModuleTeststandUI/.venv/bin:/home/mmts/.local/bin:/home/mmts/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin"
+Environment="PATH=/home/mmts/MultiModuleTeststandUI/.venv/bin:/home/mmts/.local/bin:/home/mmts/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin"
 Environment="PYTHONPATH=/home/mmts/MultiModuleTeststandUI:"
 Environment="LOG_LEVEL=INFO"
 Environment="BASH_SCRIPT_FOLDER=/home/mmts/MultiModuleTeststandUI/scripts/task2_pedestalrun/"

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 import logging
 import sys
+import os
+import ast
 from pprint import pformat
 import yaml
-import importlib
 
 
 def load_Andrew_writeconfig(package_path):
@@ -23,17 +24,29 @@ def load_Andrew_writeconfig(package_path):
     if not os.path.exists(target_file):
         raise FileNotFoundError(f"writeconfig.py not found in: {package_path}")
 
-    # Dynamically load the module
-    spec = importlib.util.spec_from_file_location("writeconfig", target_file)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    # Parse config_dict without executing module top-level code
+    with open(target_file, 'r') as source_file:
+        parsed = ast.parse(source_file.read(), filename=target_file)
 
-    # Check for variable
-    if not hasattr(module, "config_dict"):
-        raise AttributeError("No variable named 'config' found in writeconfig.py")
+    config_dict = None
+    for node in parsed.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == 'config_dict':
+                    config_dict = ast.literal_eval(node.value)
+                    break
+        elif isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name) and node.target.id == 'config_dict':
+                config_dict = ast.literal_eval(node.value)
+
+        if config_dict is not None:
+            break
+
+    if config_dict is None:
+        raise AttributeError("No variable named 'config_dict' found in writeconfig.py")
 
     log.info(f'[CreateNewConfig] Load conf_dict inside writeconfig.py')
-    return module.config_dict
+    return config_dict
 
 
 
@@ -89,7 +102,6 @@ def mmts_configs(pathto_HGCal_Module_Production_Toolkit, pathto_hgcal_module_tes
 
 log = logging.getLogger(__name__)
 if __name__ == '__main__':
-    import os
     loglevel = os.environ.get('LOG_LEVEL', 'INFO') # DEBUG, INFO, WARNING
     DEBUG_MODE = True if loglevel == 'DEBUG' else False
     logLEVEL = getattr(logging, loglevel)
